@@ -11,7 +11,7 @@ git push ──> Forgejo ──> pruebas ──> versión ──> registry.xuty.
              GitHub ───> pruebas ──────────────> xutyxd/block-io en Docker Hub (público)
 ```
 
-- Sube siempre a Forgejo (`git.xuty.dev/xuty-lab/block-io`). La copia **borra de GitHub** las ramas y versiones que Forgejo no tenga.
+- Sube siempre a Forgejo (`git.xuty.dev/xuty-lab/block-io`). La copia (`github.com/litline/block-io`) **borra de GitHub** las ramas y versiones que Forgejo no tenga.
 - Si las pruebas o la imagen fallan, no hay versión en ningún sitio.
 - La imagen vale para PC (`amd64`) y para ARM (`arm64`), como una Raspberry Pi.
 

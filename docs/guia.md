@@ -1,5 +1,8 @@
 <p align="center">
-  <img alt="Block IO" src="../assets/hero.svg" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/es/hero-dark.svg">
+    <img alt="Block IO: almacenamiento para tu servidor. Lo repetido se guarda una sola vez" src="../assets/es/hero-light.svg" width="100%">
+  </picture>
 </p>
 
 # Guía de Block IO
@@ -7,25 +10,28 @@
 Para entender qué hace el motor y por qué, sin saber Rust. Se lee en unos 10 minutos.
 
 **Contenido:**
-[Qué es](#-qué-es) ·
-[Palabras clave](#-palabras-clave) ·
-[Guardar](#-guardar-un-fichero) ·
-[Diferencias](#-diferencias-entre-trozos-parecidos) ·
-[Cortes de luz](#-cortes-de-luz) ·
-[Leer](#-leer) ·
-[Borrar](#-borrar) ·
-[El disco](#-qué-hay-en-el-disco) ·
-[Copias](#-copias-de-seguridad) ·
-[Ahorro](#-cuánto-ahorra) ·
-[Usarlo](#-cómo-se-usa) ·
-[Problemas](#-si-algo-va-mal) ·
-[El código](#-mapa-del-código)
+[Qué es](#qué-es) ·
+[Palabras clave](#palabras-clave) ·
+[Guardar](#guardar-un-fichero) ·
+[Diferencias](#diferencias-entre-trozos-parecidos) ·
+[Cortes de luz](#cortes-de-luz) ·
+[Leer](#leer) ·
+[Borrar](#borrar) ·
+[El disco](#qué-hay-en-el-disco) ·
+[Copias](#copias-de-seguridad) ·
+[Ahorro](#cuánto-ahorra) ·
+[Usarlo](#cómo-se-usa) ·
+[Problemas](#si-algo-va-mal) ·
+[El código](#mapa-del-código)
 
-## 📦 Qué es
+## Qué es
 
 Block IO será un almacenamiento como S3 para tu propio servidor. Tiene varias piezas, y **este repositorio es solo el motor**: lo que guarda los datos en el disco, y un servicio HTTP para usarlo.
 
-<img alt="Tus programas hablan S3 con la API, que usa PostgreSQL para los nombres y el motor para el contenido. Solo el motor toca el disco." src="../assets/es/pieces.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/es/pieces-dark.svg">
+  <img alt="Tus programas hablan S3 con la API, que usa PostgreSQL para los nombres y el motor para el contenido. Solo el motor toca el disco." src="../assets/es/pieces-light.svg" width="100%">
+</picture>
 
 El motor recibe bytes y devuelve un identificador, como quien deja el abrigo y se lleva una ficha.
 No sabe cómo se llama el fichero, de quién es ni en qué bucket está. De eso se encargará la API.
@@ -33,7 +39,7 @@ No sabe cómo se llama el fichero, de quién es ni en qué bucket está. De eso 
 **Hoy** el motor funciona y está probado. Se puede usar desde un programa en Rust, o por HTTP con [su servicio](servicio.md).
 La API S3 viene después.
 
-## 📖 Palabras clave
+## Palabras clave
 
 | Palabra | Qué es |
 |---|---|
@@ -46,9 +52,12 @@ La API S3 viene después.
 | **Diferencia** | Un trozo guardado como «igual que aquel otro, salvo esto» |
 | **Base** | El trozo con el que se compara una diferencia |
 
-## 🧱 Guardar un fichero
+## Guardar un fichero
 
-<img alt="El fichero se corta en trozos. Los que ya están guardados solo se apuntan, de los que se parecen a otro se escribe la diferencia y los nuevos se comprimen y se escriben." src="../assets/es/save.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/es/save-dark.svg">
+  <img alt="El fichero se corta en trozos. Los que ya están guardados solo se apuntan, de los que se parecen a otro se escribe la diferencia y los nuevos se comprimen y se escriben." src="../assets/es/save-light.svg" width="100%">
+</picture>
 
 1. **Se corta en trozos.** El corte lo decide el propio contenido, no una medida fija. Así, si añades algo al principio de un fichero, los trozos de después salen iguales y no hay que volver a guardarlos.
 2. **Se calcula el hash de cada trozo** y se busca en el índice.
@@ -56,12 +65,15 @@ La API S3 viene después.
 4. **Si se parece a otro, se guarda la diferencia**, siempre que ocupe al menos un 25 % menos.
 5. **Si es nuevo, se comprime.** Si comprimirlo no ahorra al menos un 2 %, se guarda tal cual.
 
-## 🪄 Diferencias entre trozos parecidos
+## Diferencias entre trozos parecidos
 
 Si cambias una línea de un fichero, el trozo que la contiene ya no es idéntico al anterior.
 Sin diferencias habría que guardarlo entero otra vez.
 
-<img alt="Con max_chain 1 cada diferencia apunta a un trozo completo. Con max_chain 3 cada una apunta a la anterior." src="../assets/es/differences.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/es/differences-dark.svg">
+  <img alt="Con max_chain 1 cada diferencia apunta a un trozo completo. Con max_chain 3 cada una apunta a la anterior." src="../assets/es/differences-light.svg" width="100%">
+</picture>
 
 A cambio, una diferencia no se puede leer sola: necesita su base. Si la base se daña, fallan todos los que dependen de ella.
 Por eso el límite se elige **en cada subida**, con `max_chain`:
@@ -74,12 +86,15 @@ Por eso el límite se elige **en cada subida**, con `max_chain`:
 
 **Un fichero importante nunca depende de una cadena larga de otro.** Si coincide un trozo que necesita más cadena de la permitida, el motor lo guarda otra vez, completo.
 
-## ⚡ Cortes de luz
+## Cortes de luz
 
 Cuando un programa escribe, los datos pueden quedarse un rato en memoria antes de llegar al disco. Si se va la luz, se pierden.
 El motor obliga al disco a confirmar **dos veces** antes de decir que un fichero está guardado:
 
-<img alt="Se escriben los trozos y el disco confirma, después se escribe la lista de trozos y el disco vuelve a confirmar. Solo entonces se responde que está guardado." src="../assets/es/power-cut.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/es/power-cut-dark.svg">
+  <img alt="Se escriben los trozos y el disco confirma, después se escribe la lista de trozos y el disco vuelve a confirmar. Solo entonces se responde que está guardado." src="../assets/es/power-cut-light.svg" width="100%">
+</picture>
 
 Son dos y no una para que nunca haya una lista que hable de trozos que no llegaron.
 
@@ -87,7 +102,7 @@ Al volver a abrir, el motor lee lo último que se escribió, se queda con lo que
 
 **Hasta dónde está probado:** en miles de cortes sobre un disco simulado, y matando el proceso en un disco real. No se ha probado desenchufando el ordenador.
 
-## 🔎 Leer
+## Leer
 
 El motor busca el manifiesto, lee los trozos en orden y los va entregando. Se puede pedir solo una parte, y entonces lee solo los trozos de esa parte.
 
@@ -95,18 +110,21 @@ Antes de entregar un trozo comprueba su hash. **Si no coincide, da un error**: n
 
 Si alguien borra el fichero mientras lo descargas, la descarga termina bien.
 
-## 🧹 Borrar
+## Borrar
 
 Borrar es inmediato, pero el sitio no vuelve al momento. Sus trozos pueden estar en uso por otros ficheros, y además están en medio de un contenedor.
 
-<img alt="Borrar deja huecos. La limpieza copia lo que se usa a un contenedor nuevo y el viejo se borra a las 24 horas." src="../assets/es/cleaning.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/es/cleaning-dark.svg">
+  <img alt="Borrar deja huecos. La limpieza copia lo que se usa a un contenedor nuevo y el viejo se borra a las 24 horas." src="../assets/es/cleaning-light.svg" width="100%">
+</picture>
 
 - La limpieza se pide con `maintain()`. El [servicio](servicio.md) la lanza solo cada hora. Si usas el motor desde Rust, tienes que llamarla tú.
 - El contenedor viejo se borra en la primera limpieza que haya después de esas 24 horas.
 - Solo limpia contenedores ya llenos, nunca aquel en el que se está escribiendo.
 - El motor siempre reserva sitio para limpiar, aunque se alcance el máximo configurado.
 
-## 💽 Qué hay en el disco
+## Qué hay en el disco
 
 ```
 storage/
@@ -123,7 +141,7 @@ storage/
 - `lock` impide que dos programas abran la misma carpeta a la vez.
 - Si falta el índice o está dañado, el motor lo crea de nuevo al abrir, leyendo los contenedores.
 
-## 🛟 Copias de seguridad
+## Copias de seguridad
 
 El motor guarda **una sola copia** de tus datos. Si el disco muere, hace falta una copia de seguridad.
 
@@ -133,9 +151,12 @@ El motor guarda **una sola copia** de tus datos. Si el disco muere, hace falta u
 - Un contenedor lleno no vuelve a cambiar, así que herramientas como restic o rsync solo copian lo nuevo.
 - Para restaurar, pon la carpeta en su sitio y abre el motor. Después, `verify()` lo lee todo y dice si está bien.
 
-## 💾 Cuánto ahorra
+## Cuánto ahorra
 
-<img alt="Espacio en disco respecto al original: copias mensuales de un proyecto 7 %, proyectos propios 3 %, música 94 %, fotos 96 %." src="../assets/es/space.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/es/space-dark.svg">
+  <img alt="Espacio en disco respecto al original: copias mensuales de un proyecto 7 %, proyectos propios 3 %, música 94 %, fotos 96 %." src="../assets/es/space-light.svg" width="100%">
+</picture>
 
 | Datos | Original | En disco |
 |---|---:|---:|
@@ -149,7 +170,7 @@ El motor guarda **una sola copia** de tus datos. Si el disco muere, hace falta u
 
 Las copias se sacaron del historial de git de proyectos reales. No son copias de seguridad hechas en su día.
 
-## 🚀 Cómo se usa
+## Cómo se usa
 
 Por HTTP, desde cualquier lenguaje: está en [el servicio](servicio.md). Lo que sigue es para usarlo dentro de un programa en Rust.
 
@@ -186,7 +207,7 @@ Y las opciones que más te pueden interesar, en [`engine_options.rs`](../src/eng
 | `garbage_percent` | 30 | Con cuánta basura se limpia un contenedor |
 | `retired_time` | 24 horas | Cuánto espera un contenedor viejo antes de borrarse |
 
-## 🩹 Si algo va mal
+## Si algo va mal
 
 | Error | Qué ha pasado | Qué hacer |
 |---|---|---|
@@ -198,7 +219,7 @@ Y las opciones que más te pueden interesar, en [`engine_options.rs`](../src/eng
 
 Para saber qué ficheros están afectados por un daño, `verify()` devuelve la lista.
 
-## 🧭 Mapa del código
+## Mapa del código
 
 | Carpeta | De qué se encarga |
 |---|---|

@@ -4,17 +4,17 @@ El motor, con una puerta HTTP. Lo usará la API S3, pero también puedes hablar 
 Si aún no sabes qué es un trozo o un contenedor, empieza por la [guía](guia.md).
 
 **Contenido:**
-[Arrancarlo](#-arrancarlo) ·
-[Rutas](#-rutas) ·
-[Cuánto hay y cuánto ocupa](#-cuánto-hay-y-cuánto-ocupa) ·
-[Métricas](#-métricas) ·
-[Tareas](#-lo-que-hace-solo) ·
-[Configuración](#-configuración) ·
-[Kubernetes](#-en-kubernetes) ·
-[Problemas](#-si-algo-va-mal) ·
-[El código](#-mapa-del-código)
+[Arrancarlo](#arrancarlo) ·
+[Rutas](#rutas) ·
+[Cuánto hay y cuánto ocupa](#cuánto-hay-y-cuánto-ocupa) ·
+[Métricas](#métricas) ·
+[Tareas](#lo-que-hace-solo) ·
+[Configuración](#configuración) ·
+[Kubernetes](#en-kubernetes) ·
+[Problemas](#si-algo-va-mal) ·
+[El código](#mapa-del-código)
 
-## 🚀 Arrancarlo
+## Arrancarlo
 
 Con Docker:
 
@@ -53,7 +53,7 @@ curl -o copia.jpg localhost:8080/blobs/e8562c53f00774183b05df89d4c62356
 > No tiene usuarios ni cifra la conexión: quien llega al puerto puede leer y borrar todo. No lo abras a internet.
 > `ACCESS_TOKEN` pide una clave, pero es una segunda barrera, no la única.
 
-## 🧭 Rutas
+## Rutas
 
 | Ruta | Qué hace |
 |---|---|
@@ -71,7 +71,7 @@ curl -o copia.jpg localhost:8080/blobs/e8562c53f00774183b05df89d4c62356
 **Al subir** se puede elegir:
 
 - `X-Blob-Metadata`: hasta 16 KiB de texto tuyo. Vuelve igual en cada descarga. Solo letras ASCII, así que un nombre con tildes hay que codificarlo.
-- `?max_chain=0` a `32`: cuántas [diferencias](guia.md#-diferencias-entre-trozos-parecidos) se pueden encadenar. Por defecto, 1.
+- `?max_chain=0` a `32`: cuántas [diferencias](guia.md#diferencias-entre-trozos-parecidos) se pueden encadenar. Por defecto, 1.
 - `?deduplication=file`: solo ahorra con ficheros idénticos. Da menos trabajo, y sirve para lo que sabes que no se repite.
 
 **Cuando responde 201, el fichero ya está a salvo** de un corte de luz. Si la subida se corta antes, es como si nunca hubiera empezado.
@@ -95,7 +95,7 @@ Los errores tienen la misma forma que en Bia:
 | 503 | `READ_ONLY` | Falló una escritura. Hay que reiniciar el servicio |
 | 507 | `NO_SPACE` | No queda sitio |
 
-## 📊 Cuánto hay y cuánto ocupa
+## Cuánto hay y cuánto ocupa
 
 ```bash
 curl localhost:8080/stats
@@ -118,7 +118,7 @@ curl localhost:8080/stats
 `diskSize` es siempre la suma de `storedSize`, `garbageSize`, `retiredSize` y `reservedSize`.
 Recién instalado ya marca 1 GiB: es el primer contenedor, que se aparta entero para que escribir en él no pueda fallar por falta de sitio.
 
-## 📈 Métricas
+## Métricas
 
 Lo mismo y bastante más, en formato Prometheus, que también lee VictoriaMetrics:
 
@@ -165,14 +165,14 @@ Están **en otro puerto** a propósito. Así tu sistema de métricas puede entra
 | No comprueba | `time() - blockio_task_last_end_timestamp_seconds{task="verification"} > 9 * 86400` | Un daño pasaría desapercibido |
 | Falla una tarea | `increase(blockio_task_failures_total[1d]) > 0` | El motivo está en los logs |
 
-## 🔁 Lo que hace solo
+## Lo que hace solo
 
 - **Limpiar**, al arrancar y cada hora: recupera el sitio de lo borrado. Lo que limpia tarda 24 horas en volver al disco.
 - **Comprobar**, cada 7 días: lee todo el disco y busca daños. Recuerda el último resultado aunque se reinicie.
 
 Mientras comprueba se puede subir y bajar, pero la limpieza espera a que termine.
 
-## 🔧 Configuración
+## Configuración
 
 Todo son variables de entorno, y todas son opcionales. Están explicadas en [`.env.example`](../.env.example). Las que más importan:
 
@@ -185,7 +185,7 @@ Todo son variables de entorno, y todas son opcionales. Están explicadas en [`.e
 
 Un valor que no se entiende impide arrancar, y dice cuál es. Mejor eso que ignorarlo sin avisar.
 
-## ☸ En Kubernetes
+## En Kubernetes
 
 - **Una sola copia**, con `StatefulSet`. Si arrancan dos sobre los mismos datos, la segunda se niega.
 - **Puertos:** llama `metrics` al 9090, y abre solo ese a tu recolector.
@@ -196,7 +196,7 @@ Un valor que no se entiende impide arrancar, y dice cuál es. Mejor eso que igno
 
 Los manifiestos llegarán con la fase 5.
 
-## 🩹 Si algo va mal
+## Si algo va mal
 
 | Lo que ves | Qué hacer |
 |---|---|
@@ -208,7 +208,7 @@ Los manifiestos llegarán con la fase 5.
 
 Los logs son una línea JSON por suceso, con los mismos nombres que en Bia. `request_id` une los de una petición: es la cabecera `X-Request-Id`, y si mandas la tuya la respeta.
 
-## 🧭 Mapa del código
+## Mapa del código
 
 Está organizado como Bia, así que casi todo te sonará:
 

@@ -1,50 +1,65 @@
+# Block IO
+
 <p align="center">
-  <img alt="Block IO" src="assets/hero.svg" width="100%">
+  <a href="https://github.com/litline/block-io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/en/hero-dark.svg">
+      <img alt="Block IO: storage for your own server, what is repeated is saved only once. A file arrives cut into chunks and all are new; its next version arrives and only one is" src="assets/en/hero-light.svg" width="100%">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <img alt="Engine ready" src="https://img.shields.io/badge/engine-ready-35c28b?style=flat-square&labelColor=0e2745">
-  <img alt="HTTP service ready" src="https://img.shields.io/badge/HTTP%20service-ready-35c28b?style=flat-square&labelColor=0e2745">
-  <img alt="S3 API later" src="https://img.shields.io/badge/S3%20API-later-5b7088?style=flat-square&labelColor=0e2745">
-  <img alt="Written in Rust" src="https://img.shields.io/badge/made%20with-Rust-ec7628?style=flat-square&labelColor=0e2745">
-  <img alt="Docker image of 5 MB" src="https://img.shields.io/badge/image-5%20MB-3398c8?style=flat-square&labelColor=0e2745">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3398c8?style=flat-square&labelColor=0e2745"></a>
+  <a href="https://github.com/litline/block-io/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/litline/block-io?style=flat-square&labelColor=161717&color=e8641b"></a>
+  <a href="https://github.com/litline/block-io/actions/workflows/main.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/litline/block-io/main.yml?branch=main&style=flat-square&labelColor=161717"></a>
+  <a href="https://hub.docker.com/r/xutyxd/block-io"><img alt="Docker image" src="https://img.shields.io/docker/v/xutyxd/block-io?sort=semver&label=docker&style=flat-square&labelColor=161717&color=1787c4"></a>
+  <img alt="Docker image of 5 MB" src="https://img.shields.io/badge/image-5%20MB-12a066?style=flat-square&labelColor=161717">
+  <img alt="Written in Rust" src="https://img.shields.io/badge/made%20with-Rust-e8641b?style=flat-square&labelColor=161717">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-85847c?style=flat-square&labelColor=161717"></a>
 </p>
 
 <p align="center">
-  <a href="#-quick-start"><b>Quick start</b></a> ·
-  <a href="docs/guia.md"><b>Guide (Spanish)</b></a> ·
-  <a href="docs/servicio.md"><b>Service (Spanish)</b></a> ·
-  <a href="docs/diseno-v1.md"><b>Design (Spanish)</b></a>
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="docs/guia.md"><b>Guide</b></a> ·
+  <a href="docs/servicio.md"><b>Service</b></a> ·
+  <a href="docs/diseno-v1.md"><b>Design</b></a> ·
+  <a href="docs/publicar.md"><b>Releases</b></a>
 </p>
 
 **Block IO** is free storage for your own server, in the style of S3. It is made to not lose anything when the power
 goes, and to not save twice what it already has.
 
 This repository is the **engine**: it receives bytes, saves them and gives you an id. You can use it as a Rust library or
-as an HTTP service. It is the successor of [diskio-core](https://github.com/xutyxd/diskio-core).
+as an HTTP service. It is the successor of [diskio-core](https://github.com/xutyxd/diskio-core), and one of the
+[Litline](https://github.com/litline/design) apps, with [Bia](https://github.com/litline/bia) and Vitral.
 
 > [!NOTE]
 > The engine and its HTTP service work and are tested. The S3 API does not exist yet, so S3 clients can not use it today.
 
-## ✨ Features
+## Features
 
-- 🧩 **Shares what is repeated.** Files are cut into chunks, and each different chunk is saved once.
-- 🪄 **Saves only what changes.** A chunk that looks like another one is saved as the difference with it.
-- 🗜️ **Compresses** with zstd, but only what gets smaller.
-- ⚡ **Made for power cuts.** What was confirmed is still there after them.
-- 🔎 **Checks everything it reads.** A damaged file gives an error, never wrong data.
-- 🧰 **Easy to back up.** One folder to copy, without stopping. The rest can be created again from it.
-- 📈 **Tells you how it is going.** How many files there are, what they weigh, what they really take, and much more.
-- 🪶 **Small.** The Docker image is 5 MB, and a file of 17 GiB went up and down using 29 MiB of memory.
+- **Shares what is repeated.** Files are cut into chunks, and each different chunk is saved once.
+- **Saves only what changes.** A chunk that looks like another one is saved as the difference with it.
+- **Compresses** with zstd, but only what gets smaller.
+- **Made for power cuts.** What was confirmed is still there after them.
+- **Checks everything it reads.** A damaged file gives an error, never wrong data.
+- **Easy to back up.** One folder to copy, without stopping. The rest can be created again from it.
+- **Tells you how it is going.** How many files there are, what they weigh, what they really take, and much more.
+- **Small.** The Docker image is 5 MB, and a file of 17 GiB went up and down using 29 MiB of memory.
 
-## 🧱 How it saves a file
+## How it saves a file
 
-<img alt="A file is cut into chunks. The ones already stored are only noted, for the ones that look like another only the difference is written, and the new ones are compressed and written." src="assets/en/save.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/en/save-dark.svg">
+  <img alt="A file is cut into chunks. The ones already stored are only noted, for the ones that look like another only the difference is written, and the new ones are compressed and written." src="assets/en/save-light.svg" width="100%">
+</picture>
 
-## 💾 How much it saves
+## How much it saves
 
-<img alt="Space on disk compared with the original: monthly copies of a project 7%, own projects 3%, music 94%, photos 96%." src="assets/en/space.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/en/space-dark.svg">
+  <img alt="Space on disk compared with the original: monthly copies of a project 7%, own projects 3%, music 94%, photos 96%." src="assets/en/space-light.svg" width="100%">
+</picture>
 
 | Data | Original | On disk |
 |---|---:|---:|
@@ -57,16 +72,19 @@ It saves a lot with **copies, versions and code**. It saves almost nothing with 
 already compressed. The copies were made from the git history of real projects. Everything was read again and compared
 with the original.
 
-## ⚡ What about power cuts?
+## What about power cuts?
 
-<img alt="First the chunks are written and the disk confirms, then the list of chunks is written and the disk confirms, and only then the engine answers that the file is saved." src="assets/en/power-cut.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/en/power-cut-dark.svg">
+  <img alt="First the chunks are written and the disk confirms, then the list of chunks is written and the disk confirms, and only then the engine answers that the file is saved." src="assets/en/power-cut-light.svg" width="100%">
+</picture>
 
 The tests cut the power in thousands of different moments, on a **simulated** disk that loses what was not confirmed.
 On real disks it was tested by killing the process, not by unplugging the computer.
 
 It keeps **one copy** of your data: if the disk dies, you need a backup.
 
-## 🚀 Quick start
+## Quick start
 
 ### As a service
 
@@ -135,7 +153,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 More in [examples/quick_start.rs](examples/quick_start.rs): uploads piece by piece, and reading only a part.
 
-## 📈 How is it going?
+## How is it going?
 
 ```bash
 curl localhost:8080/stats
@@ -155,9 +173,9 @@ curl localhost:8080/stats
 
 For your dashboards and alerts there are Prometheus metrics in `localhost:9090/metrics`: space, traffic, errors, how slow
 the disk is, and damaged files. They have their own port, so it can be opened without giving access to the files. The
-useful queries are in [the guide of the service](docs/servicio.md#-métricas).
+useful queries are in [the guide of the service](docs/servicio.md#métricas).
 
-## 🔧 Choose how each file is saved
+## Choose how each file is saved
 
 A difference needs the chunk that it is compared with. `max_chain` is how many other chunks can be needed to read one,
 and you choose it in each upload:
@@ -170,11 +188,14 @@ and you choose it in each upload:
 
 In our tests, long chains only saved 2-3% more.
 
-## 🧩 Where it fits
+## Where it fits
 
-<img alt="Your apps talk S3 with the API, which uses PostgreSQL for the names and the engine for the content. The engine is the only one that touches the disk." src="assets/en/pieces.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/en/pieces-dark.svg">
+  <img alt="Your apps talk S3 with the API, which uses PostgreSQL for the names and the engine for the content. The engine is the only one that touches the disk." src="assets/en/pieces-light.svg" width="100%">
+</picture>
 
-## 🧪 Tests
+## Tests
 
 ```bash
 cargo test --workspace
@@ -194,25 +215,27 @@ cargo run --release --example measure -- /tmp/block-io-test 10 1 1 ~/Music
 
 On a laptop with a SATA SSD: 60 MiB/s uploading music one file at a time, 100 MiB/s with four, and 64 MB of memory.
 
-## 📚 Documentation
+## Documentation
 
-| Read this | To know |
-|---|---|
-| [Guide](docs/guia.md) 🇪🇸 | How everything works, with drawings. **Start here** |
-| [Service](docs/servicio.md) 🇪🇸 | How to run it, its routes, its metrics and what to watch |
-| [Design](docs/diseno-v1.md) 🇪🇸 | Why it is like this, what was measured and what comes next |
-| [Releases](docs/publicar.md) 🇪🇸 | How a version is made, and what the image has inside |
-| [Style](docs/estilo.md) 🇪🇸 | How the code is written, to read it without knowing Rust |
+The documents are in Spanish.
 
-## 📝 License
+| | What it has |
+| --- | --- |
+| [Guide](docs/guia.md) | How everything works, with drawings. **Start here** |
+| [Service](docs/servicio.md) | How to run it, its routes, its metrics and what to watch |
+| [Design](docs/diseno-v1.md) | Why it is like this, what was measured and what comes next |
+| [Releases](docs/publicar.md) | How a version is made, and what the image has inside |
+| [Style](docs/estilo.md) | How the code is written, to read it without knowing Rust |
+
+## License
 
 [MIT](LICENSE). The licenses of the libraries it uses are inside the image, in `/licenses`.
 
 Developed in [git.xuty.dev](https://git.xuty.dev/xuty-lab/block-io). GitHub is a copy.
 
-<p align="left">
-  Made with ☕ by
-  <a href="https://github.com/xutyxd">
-    XutyXD
-  </a>
+---
+
+<p align="center">
+  <img alt="" src="assets/logo.svg" width="48"><br>
+  <sub>Block IO is part of <a href="https://github.com/litline">Litline</a>. Made with ☕ by <a href="https://github.com/xutyxd">XutyXD</a>.</sub>
 </p>
