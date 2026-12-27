@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="https://litline.dev/en/block-io/"><b>Website</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="docs/guia.md"><b>Guide</b></a> ·
   <a href="docs/servicio.md"><b>Service</b></a> ·
@@ -31,7 +32,8 @@ goes, and to not save twice what it already has.
 
 This repository is the **engine**: it receives bytes, saves them and gives you an id. You can use it as a Rust library or
 as an HTTP service. It is the successor of [diskio-core](https://github.com/xutyxd/diskio-core), and one of the
-[Litline](https://github.com/litline/design) apps, with [Bia](https://github.com/litline/bia) and Vitral.
+[Litline](https://github.com/litline/design) apps, with [Bia](https://github.com/litline/bia) and
+[Vitral](https://github.com/litline/vitral).
 
 > [!NOTE]
 > The engine and its HTTP service work and are tested. The S3 API does not exist yet, so S3 clients can not use it today.
@@ -237,5 +239,5 @@ Developed in [git.xuty.dev](https://git.xuty.dev/xuty-lab/block-io). GitHub is a
 
 <p align="center">
   <img alt="" src="assets/logo.svg" width="48"><br>
-  <sub>Block IO is part of <a href="https://github.com/litline">Litline</a>. Made with ☕ by <a href="https://github.com/xutyxd">XutyXD</a>.</sub>
+  <sub>Block IO is part of <a href="https://litline.dev/en/">Litline</a>. Made with ☕ by <a href="https://github.com/xutyxd">XutyXD</a>.</sub>
 </p>
